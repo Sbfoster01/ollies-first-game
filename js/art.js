@@ -666,6 +666,7 @@ window.ART = (function () {
 
   // ---------- drawing, with a cache so it stays fast ----------
   const BOX_L = 72, BOX_T = 82, BOX_W = 144, BOX_H = 132;
+  const FLAT = { fence: 1, web: 1 };
   const cache = new Map();
   function fkey(f) { return f ? ((f.frame | 0) + '' + (f.atk ? 1 : 0) + (f.hurt | 0) + (f.chew ? 1 : 0) + (f.nohat ? 1 : 0) + (f.crack ? 1 : 0) + (f.spin ? Math.round(f.spin * 4) : '')) : ''; }
   function render(key, px, f, hit) {
@@ -677,6 +678,18 @@ window.ART = (function () {
     x.setTransform(s, 0, 0, s, BOX_L * s, BOX_T * s);
     ink();
     try { R[key](f || {}); } catch (e) { console.error(e); }
+    if (!FLAT[key]) {
+      // soft light from above and shade underneath, so everything looks round
+      x.globalCompositeOperation = 'source-atop';
+      const lg = x.createLinearGradient(0, -48, 0, 44);
+      lg.addColorStop(0, 'rgba(255,255,240,.30)'); lg.addColorStop(0.32, 'rgba(255,255,240,.06)');
+      lg.addColorStop(0.62, 'rgba(0,0,30,0)'); lg.addColorStop(1, 'rgba(20,10,40,.34)');
+      x.fillStyle = lg; x.fillRect(-BOX_L, -BOX_T, BOX_W, BOX_H);
+      const rg = x.createRadialGradient(-14, -22, 2, -14, -22, 46);
+      rg.addColorStop(0, 'rgba(255,255,255,.16)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = rg; x.fillRect(-BOX_L, -BOX_T, BOX_W, BOX_H);
+      x.globalCompositeOperation = 'source-over';
+    }
     if (hit) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(0, 0, c.width, c.height); }
     g = null;
     return c;

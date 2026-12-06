@@ -383,14 +383,26 @@
     const g = c.getContext('2d');
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     const th = THEMES[themeName()], name = themeName(), cell = L.cell;
+    const spooky = name === 'spooky', farm = name === 'farm';
     seedV = 12345;
-    g.fillStyle = th.base; g.fillRect(0, 0, L.W, L.H);
+    L.glows = [];
+    // ground around the field, lit from the top left
+    const ground = g.createLinearGradient(0, 0, L.W, L.H);
+    ground.addColorStop(0, farm ? '#6cbf45' : spooky ? '#231735' : '#1d3a2b');
+    ground.addColorStop(1, farm ? '#3e8a2a' : spooky ? '#0d0816' : '#0c1a13');
+    g.fillStyle = ground; g.fillRect(0, 0, L.W, L.H);
     const bx = L.ox, by = L.oy, bw = L.land ? cell * ALONG : cell * LANES, bh = L.land ? cell * LANES : cell * ALONG;
-    // scenery in the space around the board
+    const prop = (key, x, foot, size, o) => {
+      // a lit picture with a soft shadow under it
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x + size * 0.06, foot, size * 0.3, size * 0.09, 0, 0, TAU); g.fill();
+      ART.draw(g, key, x, foot - size * 0.4, size, Object.assign({ dpr: DPR }, o || {}));
+      if (key === 'jack') L.glows.push([x, foot - size * 0.4, size]);
+    };
     const deco = (x, y, sz) => {
-      if (name === 'farm') ART.direct(g, srand() < 0.5 ? 'sunflower' : 'hay', x, y, sz * (0.8 + srand() * 0.3));
-      else if (name === 'night') ART.direct(g, 'pine', x, y, sz, { f: { dark: true } });
-      else ART.direct(g, srand() < 0.45 ? 'tomb' : srand() < 0.5 ? 'jack' : 'deadtree', x, y, sz * 0.8);
+      const r = srand(), size = sz * (0.8 + srand() * 0.3);
+      if (farm) prop(r < 0.4 ? 'sunflower' : r < 0.75 ? 'hay' : 'pine', x, y + size * 0.4, size);
+      else if (!spooky) prop('pine', x, y + size * 0.4, size, { f: { dark: true } });
+      else prop(r < 0.4 ? 'tomb' : r < 0.7 ? 'jack' : 'deadtree', x, y + size * 0.4, size * 0.85);
     };
     if (L.land) {
       for (const side of [0, 1]) {
@@ -407,101 +419,204 @@
         for (let x = cell * 0.5; x < L.W; x += cell * 1.1) deco(x, y, Math.min(m * 0.9, cell * 0.9));
       }
     }
-    // the lanes
+    // the field sits like a thick slab of turf with a shadow under it
+    g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = cell * 0.35; g.shadowOffsetX = cell * 0.06; g.shadowOffsetY = cell * 0.1;
+    g.fillStyle = th.base; g.fillRect(bx, by, bw, bh); g.restore();
+    // the lanes: raised turf tiles, bevelled and lit from the top left
     for (let lane = 0; lane < LANES; lane++) {
       const active = B.lanes.has(lane);
       for (let col = 0; col < COLS; col++) {
         const [x, y, w, h] = rectFor(lane, col, col + 1);
         const odd = (lane + col) % 2;
-        g.fillStyle = active ? (odd ? th.a : th.b) : (odd ? th.dirtA : th.dirtB);
-        g.fillRect(x, y, w + 0.5, h + 0.5);
+        const base = active ? (odd ? th.a : th.b) : (odd ? th.dirtA : th.dirtB);
+        g.fillStyle = base; g.fillRect(x, y, w + 0.5, h + 0.5);
+        const tg = g.createLinearGradient(x, y, x + w, y + h);
+        tg.addColorStop(0, 'rgba(255,255,230,' + (spooky ? 0.06 : 0.14) + ')'); tg.addColorStop(0.55, 'rgba(255,255,255,0)'); tg.addColorStop(1, 'rgba(0,0,20,.14)');
+        g.fillStyle = tg; g.fillRect(x, y, w, h);
+        const e = Math.max(1.5, cell * 0.035);
+        g.fillStyle = 'rgba(255,255,220,' + (spooky ? 0.12 : 0.28) + ')'; g.fillRect(x, y, w, e); g.fillRect(x, y, e, h);
+        g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, y + h - e * 1.4, w, e * 1.4); g.fillRect(x + w - e * 1.4, y, e * 1.4, h);
         if (!active) {
-          g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2;
-          for (let k = 1; k < 4; k++) { g.beginPath(); if (L.land) { g.moveTo(x, y + h * k / 4); g.lineTo(x + w, y + h * k / 4); } else { g.moveTo(x + w * k / 4, y); g.lineTo(x + w * k / 4, y + h); } g.stroke(); }
+          // ploughed dirt rows
+          for (let k = 1; k < 4; k++) {
+            const t = k / 4;
+            g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2.5; g.beginPath();
+            if (L.land) { g.moveTo(x, y + h * t); g.lineTo(x + w, y + h * t); } else { g.moveTo(x + w * t, y); g.lineTo(x + w * t, y + h); }
+            g.stroke();
+            g.strokeStyle = 'rgba(255,240,210,.12)'; g.lineWidth = 1.5; g.beginPath();
+            if (L.land) { g.moveTo(x, y + h * t + 2.5); g.lineTo(x + w, y + h * t + 2.5); } else { g.moveTo(x + w * t + 2.5, y); g.lineTo(x + w * t + 2.5, y + h); }
+            g.stroke();
+          }
           continue;
         }
-        // grass tufts and little flowers
-        for (let k = 0; k < 5; k++) {
-          const tx = x + srand() * w, ty = y + srand() * h;
-          g.strokeStyle = th.tuft; g.lineWidth = 1.6;
-          g.beginPath(); g.moveTo(tx - 3, ty); g.lineTo(tx - 1, ty - 5); g.moveTo(tx, ty); g.lineTo(tx + 1, ty - 6); g.moveTo(tx + 3, ty); g.lineTo(tx + 4, ty - 4); g.stroke();
+        // grass tufts with a dark root and a sunny tip
+        for (let k = 0; k < 6; k++) {
+          const tx = x + 4 + srand() * (w - 8), ty = y + 6 + srand() * (h - 8), hh = cell * (0.06 + srand() * 0.05);
+          g.lineCap = 'round';
+          for (const [dx, lean] of [[-3, -2], [0, 1], [3, 3]]) {
+            const gr = g.createLinearGradient(tx, ty, tx, ty - hh);
+            gr.addColorStop(0, th.tuft); gr.addColorStop(1, spooky ? '#7c9a5a' : farm ? '#c4f08a' : '#4f7a5c');
+            g.strokeStyle = gr; g.lineWidth = 1.8; g.beginPath(); g.moveTo(tx + dx, ty); g.quadraticCurveTo(tx + dx, ty - hh * 0.6, tx + dx + lean, ty - hh); g.stroke();
+          }
         }
-        if (th.flower && srand() < 0.45) {
-          const fx2 = x + srand() * w, fy2 = y + srand() * h;
-          g.fillStyle = srand() < 0.5 ? '#fff' : '#ffe14a';
-          for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(fx2 + Math.cos(k * 1.26) * 2.6, fy2 + Math.sin(k * 1.26) * 2.6, 1.9, 0, TAU); g.fill(); }
-          g.fillStyle = '#f2a01e'; g.beginPath(); g.arc(fx2, fy2, 1.5, 0, TAU); g.fill();
+        if (th.flower && srand() < 0.5) {
+          const fx2 = x + 6 + srand() * (w - 12), fy2 = y + 6 + srand() * (h - 12);
+          g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(fx2 + 1.5, fy2 + 3, 4, 1.8, 0, 0, TAU); g.fill();
+          g.fillStyle = srand() < 0.5 ? '#ffffff' : '#ffe14a';
+          for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(fx2 + Math.cos(k * 1.26) * 2.8, fy2 + Math.sin(k * 1.26) * 2.8, 2.1, 0, TAU); g.fill(); }
+          g.fillStyle = '#f2a01e'; g.beginPath(); g.arc(fx2, fy2, 1.7, 0, TAU); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(fx2 - 0.6, fy2 - 0.6, 0.6, 0, TAU); g.fill();
         }
-        if (name === 'spooky' && srand() < 0.18) {
-          const mx = x + srand() * w, my = y + srand() * h;
-          g.fillStyle = 'rgba(140,255,160,.5)'; g.beginPath(); g.ellipse(mx, my, 4, 2.4, 0, 0, TAU); g.fill();
+        if (spooky && srand() < 0.22) {
+          // little glowing toadstools
+          const mx = x + 6 + srand() * (w - 12), my = y + 6 + srand() * (h - 12);
+          const gl = g.createRadialGradient(mx, my, 0, mx, my, cell * 0.14);
+          gl.addColorStop(0, 'rgba(140,255,170,.45)'); gl.addColorStop(1, 'rgba(140,255,170,0)');
+          g.fillStyle = gl; g.beginPath(); g.arc(mx, my, cell * 0.14, 0, TAU); g.fill();
           g.fillStyle = '#e8e2f2'; g.fillRect(mx - 1, my, 2, 4);
+          g.fillStyle = '#8affa8'; g.beginPath(); g.ellipse(mx, my, 4, 2.6, 0, Math.PI, TAU); g.fill();
+        }
+        if (spooky && srand() < 0.1) {
+          // cracks in the ground
+          const cx0 = x + srand() * w, cy0 = y + srand() * h;
+          g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx0, cy0); g.lineTo(cx0 + 6, cy0 + 3); g.lineTo(cx0 + 9, cy0 + 9); g.moveTo(cx0 + 6, cy0 + 3); g.lineTo(cx0 + 12, cy0 + 1); g.stroke();
         }
       }
     }
-    // soft lines between the lanes
-    g.strokeStyle = th.line; g.lineWidth = 2;
+    // grooves between the lanes
     for (let lane = 1; lane < LANES; lane++) {
-      const [ax, ay] = toPx(lane - 0.5, 0), [qx, qy] = toPx(lane - 0.5, COLS);
-      g.beginPath(); g.moveTo(ax, ay); g.lineTo(qx, qy); g.stroke();
+      const [ax, ay] = toPx(lane - 0.5, -0.02), [qx, qy] = toPx(lane - 0.5, COLS + 0.02);
+      const nx = L.land ? 0 : 1, ny = L.land ? 1 : 0;
+      g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ax, ay); g.lineTo(qx, qy); g.stroke();
+      g.strokeStyle = 'rgba(255,255,220,' + (spooky ? 0.08 : 0.2) + ')'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ax + nx * 2, ay + ny * 2); g.lineTo(qx + nx * 2, qy + ny * 2); g.stroke();
     }
-    // where the baddies come from: dark woods, or a graveyard
+    // distance haze: the far end of the field (where baddies come in) fades into the mist
+    {
+      const [fx0, fy0] = toPx(2, -STRIP_IN), [fx1, fy1] = toPx(2, COLS * 0.55);
+      const hz = g.createLinearGradient(fx0, fy0, fx1, fy1);
+      hz.addColorStop(0, farm ? 'rgba(200,235,255,.32)' : spooky ? 'rgba(120,70,170,.38)' : 'rgba(60,80,140,.35)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = hz; g.fillRect(bx, by, bw, bh);
+    }
+    // where the baddies come from: dark woods, or a graveyard, in layers
     let [x, y, w, h] = rectFor(0, -STRIP_IN, 0);
     if (L.land) { h = cell * LANES; w += L.W - (x + w); } else { w = cell * LANES; h += y; y = 0; }
     const grd = L.land ? g.createLinearGradient(x + w, 0, x, 0) : g.createLinearGradient(0, y, 0, y + h);
     grd.addColorStop(0, th.in1); grd.addColorStop(1, th.in2);
     g.fillStyle = grd; g.fillRect(x, y, w, h);
-    for (let lane = 0; lane < LANES; lane++) {
-      for (let k = 0; k < 2; k++) {
-        const [tx, ty] = toPx(lane + (k ? 0.25 : -0.2), -STRIP_IN * (k ? 0.35 : 0.7));
-        if (name === 'spooky') ART.direct(g, (lane + k) % 3 === 0 ? 'deadtree' : (lane + k) % 3 === 1 ? 'tomb' : 'jack', tx, ty, cell * (k ? 0.42 : 0.5));
-        else ART.direct(g, 'pine', tx, ty, cell * (k ? 0.45 : 0.55), { f: { dark: name === 'night' } });
+    for (let layer = 0; layer < 2; layer++) {
+      for (let lane = -0.4; lane < LANES; lane += 0.55) {
+        const along = -STRIP_IN * (layer ? 0.3 : 0.75) + (srand() - 0.5) * 0.1;
+        const [tx, ty] = toPx(lane + srand() * 0.3, along);
+        const size = cell * (layer ? 0.55 : 0.42) * (0.85 + srand() * 0.3);
+        const foot = L.land ? ty + size * 0.4 : ty + size * 0.4;
+        const alpha = layer ? 1 : 0.6;
+        g.save(); g.globalAlpha = alpha;
+        if (spooky) prop(srand() < 0.35 ? 'deadtree' : srand() < 0.6 ? 'tomb' : 'jack', tx, foot, size);
+        else prop('pine', tx, foot, size, { f: { dark: !farm } });
+        g.restore();
       }
     }
-    g.fillStyle = th.fog; g.fillRect(x, y, w, h);
-    // the coop: a red barn wall
+    const fog = L.land ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y + h, 0, y);
+    fog.addColorStop(0, 'rgba(0,0,0,0)'); fog.addColorStop(1, th.fog);
+    g.fillStyle = fog; g.fillRect(x, y, w, h);
+    // the coop: a red barn wall with a roof edge casting a shadow on the grass
     [x, y, w, h] = rectFor(0, COLS, COLS + STRIP_COOP);
     if (L.land) { h = cell * LANES; w += x; x = 0; } else { w = cell * LANES; h = L.H - y; }
-    g.fillStyle = name === 'farm' ? '#c0392b' : '#7a2a24'; g.fillRect(x, y, w, h);
-    g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2;
+    const wall = L.land ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y + h, 0, y);
+    wall.addColorStop(0, farm ? '#8e2219' : '#4e1712'); wall.addColorStop(1, farm ? '#d0402f' : '#83302a');
+    g.fillStyle = wall; g.fillRect(x, y, w, h);
     const planks = 14;
-    for (let i = 1; i < planks; i++) { g.beginPath(); if (L.land) { g.moveTo(x, y + i * h / planks); g.lineTo(x + w, y + i * h / planks); } else { g.moveTo(x + i * w / planks, y); g.lineTo(x + i * w / planks, y + h); } g.stroke(); }
+    for (let i = 1; i < planks; i++) {
+      g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2; g.beginPath();
+      if (L.land) { g.moveTo(x, y + i * h / planks); g.lineTo(x + w, y + i * h / planks); } else { g.moveTo(x + i * w / planks, y); g.lineTo(x + i * w / planks, y + h); }
+      g.stroke();
+      g.strokeStyle = 'rgba(255,200,180,.15)'; g.lineWidth = 1; g.beginPath();
+      if (L.land) { g.moveTo(x, y + i * h / planks + 2); g.lineTo(x + w, y + i * h / planks + 2); } else { g.moveTo(x + i * w / planks + 2, y); g.lineTo(x + i * w / planks + 2, y + h); }
+      g.stroke();
+    }
+    // white trim, then the shadow the barn throws onto the field
     g.fillStyle = '#fff4e0';
-    if (L.land) g.fillRect(x + w - 5, y, 5, h); else g.fillRect(x, y, w, 5);
+    if (L.land) g.fillRect(x + w - 6, y, 6, h); else g.fillRect(x, y, w, 6);
+    const sh = L.land ? g.createLinearGradient(x + w, 0, x + w + cell * 0.35, 0) : g.createLinearGradient(0, y, 0, y - cell * 0.35);
+    sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = sh;
+    if (L.land) g.fillRect(x + w, by, cell * 0.35, bh); else g.fillRect(bx, y - cell * 0.35, bw, cell * 0.35);
     for (let lane = 0; lane < LANES; lane++) {
       const [cx, cy] = toPx(lane, COLS + STRIP_COOP * 0.5);
-      g.fillStyle = '#fff4e0';
       g.save(); g.translate(cx, cy);
-      g.fillRect(-cell * 0.2, -cell * 0.2, cell * 0.4, cell * 0.4);
-      g.fillStyle = name === 'farm' ? '#a93226' : '#5e1f1a';
-      g.fillRect(-cell * 0.16, -cell * 0.16, cell * 0.32, cell * 0.32);
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-cell * 0.2 + 3, -cell * 0.2 + 3, cell * 0.4, cell * 0.4);
+      g.fillStyle = '#fff4e0'; g.fillRect(-cell * 0.2, -cell * 0.2, cell * 0.4, cell * 0.4);
+      g.fillStyle = farm ? '#a93226' : '#5e1f1a'; g.fillRect(-cell * 0.16, -cell * 0.16, cell * 0.32, cell * 0.32);
       g.strokeStyle = '#fff4e0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-cell * 0.16, -cell * 0.16); g.lineTo(cell * 0.16, cell * 0.16); g.moveTo(cell * 0.16, -cell * 0.16); g.lineTo(-cell * 0.16, cell * 0.16); g.stroke();
       g.restore();
     }
-    // a wooden fence along the edges of the field (farm only)
-    if (name === 'farm' || name === 'night') {
-      const fc = name === 'farm' ? '#e9cf9f' : '#6b5a44';
-      g.fillStyle = fc; g.strokeStyle = 'rgba(60,30,10,.55)'; g.lineWidth = 1.2;
-      const [fx0, fy0] = toPx(-0.5, 0), [fx1, fy1] = toPx(-0.5, COLS), [gx0, gy0] = toPx(LANES - 0.5, 0), [gx1, gy1] = toPx(LANES - 0.5, COLS);
-      for (const [ax, ay, qx, qy] of [[fx0, fy0, fx1, fy1], [gx0, gy0, gx1, gy1]]) {
+    // a wooden fence along the edges of the field, with real-looking posts
+    if (!spooky) {
+      const fc = farm ? '#efd6a6' : '#7a6650', fd = farm ? '#b98f5c' : '#4d3f30';
+      for (const edge of [-0.5, LANES - 0.5]) {
+        const [ax, ay] = toPx(edge, 0), [qx, qy] = toPx(edge, COLS);
         const len = Math.hypot(qx - ax, qy - ay), n = Math.round(len / (cell * 0.5));
+        g.strokeStyle = fd; g.lineWidth = 4; g.beginPath(); g.moveTo(ax, ay + 1.5); g.lineTo(qx, qy + 1.5); g.stroke();
+        g.strokeStyle = fc; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ax, ay); g.lineTo(qx, qy); g.stroke();
         for (let i = 0; i <= n; i++) {
           const px = ax + (qx - ax) * i / n, py = ay + (qy - ay) * i / n;
-          g.beginPath(); g.roundRect ? g.roundRect(px - 2.5, py - 2.5, 5, 5, 1.5) : g.rect(px - 2.5, py - 2.5, 5, 5); g.fill(); g.stroke();
+          g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(px + 2, py + 3, 4, 2, 0, 0, TAU); g.fill();
+          const pg = g.createLinearGradient(px - 3, 0, px + 3, 0); pg.addColorStop(0, fc); pg.addColorStop(1, fd);
+          g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(px - 3, py - 5, 6, 8, 2) : g.rect(px - 3, py - 5, 6, 8); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(px - 2.5, py - 5, 5, 1.5);
         }
-        g.save(); g.globalAlpha = 0.8; g.lineWidth = 2; g.strokeStyle = fc; g.beginPath(); g.moveTo(ax, ay); g.lineTo(qx, qy); g.stroke(); g.restore();
       }
     }
-    // spooky: a moonlit glow and dark corners
-    if (name !== 'farm') {
+    // light from the top left over everything, and dark corners
+    const sun = g.createLinearGradient(0, 0, L.W, L.H);
+    sun.addColorStop(0, farm ? 'rgba(255,250,210,.16)' : 'rgba(190,160,255,.10)'); sun.addColorStop(0.5, 'rgba(0,0,0,0)'); sun.addColorStop(1, 'rgba(0,0,30,.16)');
+    g.fillStyle = sun; g.fillRect(0, 0, L.W, L.H);
+    if (!farm) {
       const mg = g.createRadialGradient(L.W * 0.8, L.H * 0.1, 0, L.W * 0.8, L.H * 0.1, Math.max(L.W, L.H) * 0.6);
-      mg.addColorStop(0, name === 'spooky' ? 'rgba(190,140,255,.18)' : 'rgba(170,200,255,.12)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+      mg.addColorStop(0, spooky ? 'rgba(190,140,255,.2)' : 'rgba(170,200,255,.14)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = mg; g.fillRect(0, 0, L.W, L.H);
-      const vg = g.createRadialGradient(L.W / 2, L.H / 2, Math.min(L.W, L.H) * 0.35, L.W / 2, L.H / 2, Math.max(L.W, L.H) * 0.75);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)');
-      g.fillStyle = vg; g.fillRect(0, 0, L.W, L.H);
     }
+    const vg = g.createRadialGradient(L.W / 2, L.H / 2, Math.min(L.W, L.H) * 0.4, L.W / 2, L.H / 2, Math.max(L.W, L.H) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, farm ? 'rgba(0,20,0,.22)' : 'rgba(0,0,0,.5)');
+    g.fillStyle = vg; g.fillRect(0, 0, L.W, L.H);
     L.bg = c;
+  }
+  // things that move over the field: cloud shadows, fog, flickering pumpkins
+  function drawAtmos(T) {
+    const name = themeName(), cell = L.cell;
+    const bx = L.ox, by = L.oy, bw = L.land ? cell * ALONG : cell * LANES, bh = L.land ? cell * LANES : cell * ALONG;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
+    if (name === 'farm') {
+      // soft cloud shadows drifting across the grass
+      for (let i = 0; i < 3; i++) {
+        const sp = 12 + i * 5, span = L.W + cell * 6;
+        const cx = ((T * sp + i * span / 3) % span) - cell * 3, cy = L.H * (0.2 + i * 0.3);
+        const r = cell * (1.6 + i * 0.4);
+        const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        sg.addColorStop(0, 'rgba(10,40,20,.16)'); sg.addColorStop(1, 'rgba(10,40,20,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.4, r, 0, 0, TAU); ctx.fill();
+      }
+    } else {
+      // rolling fog
+      for (let i = 0; i < 4; i++) {
+        const span = L.W + cell * 8, cx = ((T * (8 + i * 3) + i * span / 4) % span) - cell * 4;
+        const cy = L.H * (0.15 + i * 0.24) + Math.sin(T * 0.5 + i) * cell * 0.2;
+        const r = cell * 1.5;
+        const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        fg.addColorStop(0, name === 'spooky' ? 'rgba(160,255,190,.12)' : 'rgba(180,200,255,.10)'); fg.addColorStop(1, 'rgba(160,255,190,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(cx, cy, r * 2, r * 0.7, 0, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.restore();
+    // pumpkins glow and flicker
+    for (const [gx, gy, sz] of L.glows || []) {
+      const fl = 0.55 + 0.3 * Math.sin(T * 9 + gx) + 0.15 * Math.sin(T * 23 + gy);
+      const r = sz * 0.6;
+      const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+      gg.addColorStop(0, 'rgba(255,170,40,' + (0.35 * fl) + ')'); gg.addColorStop(1, 'rgba(255,120,20,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(gx, gy, r, 0, TAU); ctx.fill();
+    }
   }
   function drawEmojiTo(g, emoji, x, y, size, alpha) {
     const c = sprite(emoji, size * DPR);
@@ -896,9 +1011,48 @@
         c: pick(colors), r: cell * rand(0.035, kind === 'boom' ? 0.1 : 0.065), grav: kind === 'feathers' ? cell * 0.8 : cell * 4.5, feather: kind === 'feathers' || kind === 'feather', spin: rand(-8, 8) });
     }
   }
+  // ---- aiming: turn toward the baddies, BOOM, then turn back ----
+  // where each shooter's gun or beak is, in its own picture (100 = its size), facing right
+  const MUZZLE = { rooster: [46, 4], duck: [45, -12], parrot: [33, -15], owl: [14, 2], peacock: [30, -21], spud: [26, -24] };
+  const TURN = 0.17; // seconds to swing round
+  function laneAngle(o) {
+    const [ax, ay] = toPx(o.lane, o.col + 0.5), [bx, by] = toPx(o.lane, o.col - 0.5);
+    return Math.atan2(by - ay, bx - ax);
+  }
+  function muzzle(o) {
+    const m = MUZZLE[o.d.key] || [30, -5];
+    const k = L.cell * 0.98 / 100;
+    // the gun points straight down the lane once turned, so its tip is "along" the lane, plus a little to one side
+    const side = L.land ? [0, (m[1] - 0) * k - L.cell * 0.03] : [m[1] * k, -L.cell * 0.03];
+    return { along: m[0] * k / L.cell, side };
+  }
+  function startAim(o) {
+    o.aimAng = laneAngle(o);
+    o.aimGoal = 1;
+    o.fireIn = Math.abs(o.aimAng) > 0.1 ? TURN : 0.05;
+  }
+  function aimStep(o, dt) {
+    if (o.hold > 0) { o.hold -= dt; if (o.hold <= 0) o.aimGoal = 0; }
+    const goal = o.aimGoal || 0, sp = dt / (TURN * 0.9);
+    o.aim = (o.aim || 0) + clamp(goal - (o.aim || 0), -sp, sp);
+    if (o.flash > 0) o.flash -= dt;
+  }
+  // the moment it fires: recoil, a flash and a puff of smoke at the end of the gun
+  function bang(o, soft) {
+    o.recoil = 1; o.flash = 0.16;
+    const ang = o.aimAng || 0, m = muzzle(o);
+    const [cx, cy] = toPx(o.lane, o.col + 0.5 - m.along);
+    const x = cx + m.side[0], y = cy + m.side[1], cell = L.cell;
+    for (let i = 0; i < (soft ? 4 : 8); i++) {
+      const a = ang + rand(-0.6, 0.6), sp = rand(0.4, 1.4) * cell;
+      B.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.25, 0.5), c: pick(['#ffffff', '#f2efe8', '#e0dcd2']), r: cell * rand(0.05, 0.09), grav: -cell * 0.6, smoke: true, spin: 0 });
+    }
+    B.shake = Math.max(B.shake, soft ? 0 : 0.05);
+  }
   function fireShot(o, lane, kind) {
     const d = o.d;
-    const s = { kind: kind || d.shot || 'corn', lane, y: o.col + 0.3, dmg: d.damage, slow: d.slow || 0, pierce: !!d.pierce, hit: d.pierce ? new Set() : null, speed: 7, age: 0 };
+    const m = muzzle(o);
+    const s = { kind: kind || d.shot || 'corn', lane, y: o.col + 0.5 - m.along, off: lane === o.lane ? m.side : null, dmg: d.damage, slow: d.slow || 0, pierce: !!d.pierce, hit: d.pierce ? new Set() : null, speed: 7, age: 0 };
     B.shots.push(s);
   }
   function hasTargetAbove(lane, col) {
@@ -930,28 +1084,52 @@
         }
         break;
       case 'shooter': {
+        aimStep(o, dt);
+        if (o.fireIn > 0) {
+          o.fireIn -= dt;
+          if (o.fireIn <= 0) {
+            const lanes = d.spread ? [o.lane - 1, o.lane, o.lane + 1].filter((l) => B.lanes.has(l)) : [o.lane];
+            lanes.forEach((l) => fireShot(o, l, d.shot));
+            bang(o);
+            Sound.play(d.shot === 'egg' ? 'egg' : d.shot === 'water' ? 'squirt' : 'shoot');
+            if (d.shots === 2) o.fire2 = 0.18;
+            o.hold = d.shots === 2 ? 0.42 : 0.26;
+          }
+          break;
+        }
+        if (o.fire2 > 0) { o.fire2 -= dt; if (o.fire2 <= 0) { fireShot(o, o.lane, d.shot); bang(o); Sound.play('shoot'); } }
         o.t -= dt;
         if (o.t > 0) break;
         const lanes = d.spread ? [o.lane - 1, o.lane, o.lane + 1].filter((l) => B.lanes.has(l)) : [o.lane];
         if (!lanes.some((l) => hasTargetAbove(l, o.col))) { o.t = 0.15; break; }
         o.t = d.rate;
-        o.recoil = 1;
-        lanes.forEach((l) => fireShot(o, l, d.shot));
-        if (d.shots === 2) setTimeout(() => { if (B && B.grid[o.lane][o.col] === o) { fireShot(o, o.lane, d.shot); o.recoil = 1; } }, 180 / B.speed);
-        Sound.play(d.shot === 'egg' ? 'egg' : d.shot === 'water' ? 'squirt' : 'shoot');
+        startAim(o);
         break;
       }
       case 'lobber': {
+        aimStep(o, dt);
+        if (o.fireIn > 0) {
+          o.fireIn -= dt;
+          if (o.fireIn <= 0) {
+            const tgt = enemyNear(o.lane, -0.7, o.col + 0.8);
+            if (tgt) {
+              const dur = 0.85;
+              const end = clamp(tgt.y + tgt.a.speed * slowMul(tgt) * dur * (tgt.eating ? 0 : 1), -0.5, COLS);
+              const y0 = o.col + 0.5 - muzzle(o).along;
+              B.shots.push({ kind: 'lob', lane: o.lane, y: y0, y0, y1: end, t: 0, dur, dmg: d.damage, splash: d.splash || 0.6, off: muzzle(o).side });
+              bang(o, true);
+              Sound.play('shoot');
+            }
+            o.hold = 0.3;
+          }
+          break;
+        }
         o.t -= dt;
         if (o.t > 0) break;
         const tgt = enemyNear(o.lane, -0.7, o.col + 0.8);
         if (!tgt) { o.t = 0.2; break; }
         o.t = d.rate;
-        o.recoil = 1;
-        const dur = 0.85;
-        const end = clamp(tgt.y + tgt.a.speed * slowMul(tgt) * dur * (tgt.eating ? 0 : 1), -0.5, COLS);
-        B.shots.push({ kind: 'lob', lane: o.lane, y: o.col + 0.4, y0: o.col + 0.4, y1: end, t: 0, dur, dmg: d.damage, splash: d.splash || 0.6 });
-        Sound.play('shoot');
+        startAim(o);
         break;
       }
       case 'mine':
@@ -1204,7 +1382,7 @@
     for (let i = B.fx.length - 1; i >= 0; i--) { B.fx[i].t += dt; if (B.fx[i].t > B.fx[i].dur) B.fx.splice(i, 1); }
     for (let i = B.parts.length - 1; i >= 0; i--) {
       const q = B.parts[i];
-      q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.grav * dt; q.vx *= 0.97;
+      q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += q.grav * dt; q.vx *= q.smoke ? 0.9 : 0.97; if (q.smoke) q.vy *= 0.9;
       if (q.t > q.life) B.parts.splice(i, 1);
     }
     if (B.parts.length > 260) B.parts.splice(0, B.parts.length - 260);
@@ -1343,6 +1521,7 @@
     if (B.shake > 0) ctx.translate(rand(-1, 1) * B.shake * 10, rand(-1, 1) * B.shake * 10);
     ctx.drawImage(L.bg, 0, 0, L.W, L.H);
     const cell = L.cell, T = B.time;
+    drawAtmos(T);
 
     // where can I put this?
     if (B.sel && !B.over) {
@@ -1382,7 +1561,14 @@
       const f = {};
       let sx = 1, sy = 1 + Math.sin(T * 3 + lane * 1.3 + col) * 0.03, rot = 0;
       const atk = o.recoil > 0.35;
-      if (d.kind === 'shooter' || d.kind === 'lobber' || d.kind === 'kicker') { f.atk = atk; if (atk) { sy = 0.9; sx = 1.08; } }
+      if (d.kind === 'kicker') { f.atk = atk; if (atk) { sy = 0.9; sx = 1.08; } }
+      let aimRot = 0, push = [0, 0];
+      if (d.kind === 'shooter' || d.kind === 'lobber') {
+        f.atk = o.flash > 0 || (d.kind === 'lobber' && o.aim > 0.6 && o.fireIn <= 0);
+        const e = o.aim || 0, ease = e * e * (3 - 2 * e);
+        aimRot = (o.aimAng || 0) * ease;
+        if (o.recoil > 0.3) { sy = 0.92; sx = 1.06; const back = o.recoil * cell * 0.07; push = [-Math.cos(o.aimAng || 0) * back, -Math.sin(o.aimAng || 0) * back]; }
+      }
       if (d.kind === 'producer') f.frame = Math.sin(T * 2.2 + lane * 2 + col * 1.7) > 0.7 ? 1 : 0;
       if (d.kind === 'wall') f.hurt = o.hp < o.maxHp * 0.33 ? 2 : o.hp < o.maxHp * 0.66 ? 1 : 0;
       if (d.kind === 'chomper') { f.atk = atk; f.chew = o.chew > 0; if (f.chew) sx = 1 + Math.sin(T * 9) * 0.05; }
@@ -1395,7 +1581,22 @@
       if (d.kind === 'stomper') { size = cell * 1.35; foot -= Math.max(0, o.delay) * cell * 1.5; }
       if (o.eat > 0) { rot = Math.sin(T * 40) * 0.07; }
       shadow(x, y + cell * 0.36, cell * 0.3 * pop * (d.kind === 'stomper' ? 1.4 : 1));
-      drawChar(key, x, foot, size, { f, sx, sy, rot, hit: o.eat > 0 && Math.sin(T * 30) > 0, emoji: d.kind === 'mine' && !o.armed ? (d.armEmoji || '🥚') : d.emoji });
+      if (aimRot) {
+        // swing round toward the baddies, turning about the middle of the body
+        const cx = x + push[0], cy = foot - size * 0.4 + push[1];
+        ART.draw(ctx, key, cx, cy, size, { dpr: DPR, f, rot: aimRot + rot, sx, sy, hit: o.eat > 0 && Math.sin(T * 30) > 0 }) || drawEmoji(ctx, d.emoji, cx, cy, size * 0.85, { rot: aimRot });
+      } else drawChar(key, x + push[0], foot + push[1], size, { f, sx, sy, rot, hit: o.eat > 0 && Math.sin(T * 30) > 0, emoji: d.kind === 'mine' && !o.armed ? (d.armEmoji || '🥚') : d.emoji });
+      if (o.flash > 0 && (d.kind === 'shooter' || d.kind === 'lobber')) {
+        const m = muzzle(o), k = o.flash / 0.16;
+        const [mx, my] = toPx(lane, col + 0.5 - m.along);
+        const fxX = mx + m.side[0], fxY = my + m.side[1];
+        ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.5);
+        const gl = ctx.createRadialGradient(fxX, fxY, 0, fxX, fxY, cell * 0.38);
+        gl.addColorStop(0, 'rgba(255,250,200,.95)'); gl.addColorStop(0.4, 'rgba(255,190,60,.7)'); gl.addColorStop(1, 'rgba(255,140,30,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(fxX, fxY, cell * 0.38, 0, TAU); ctx.fill();
+        ctx.restore();
+        if (d.key === 'rooster') pow(fxX, fxY, cell * 0.2 * (0.6 + (1 - k) * 0.8), k);
+      }
       if (d.kind === 'chomper' && o.chew > 0) {
         ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(T * 3);
         ctx.font = '900 ' + Math.round(cell * 0.22) + 'px ui-rounded, system-ui, sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#335'; ctx.lineWidth = 3;
@@ -1442,13 +1643,18 @@
       ctx.fillRect(-1, -5, 2, 10); ctx.fillRect(-5, -1, 10, 2); ctx.restore();
     }
     // shots
-    for (const s of B.shots) { const [x, y] = toPx(s.lane, s.y); drawShot(s, x, y, cell, T); }
+    for (const s of B.shots) {
+      let [x, y] = toPx(s.lane, s.y);
+      if (s.off) { const k = s.kind === 'lob' ? 1 - clamp(s.t / s.dur, 0, 1) : clamp(1 - (s.age || 0) * 2.5, 0, 1); x += s.off[0] * k; y += s.off[1] * k; }
+      drawShot(s, x, y, cell, T);
+    }
     // flying bits
     for (const q of B.parts) {
       const k = q.t / q.life;
       ctx.save(); ctx.globalAlpha = 1 - k * k; ctx.fillStyle = q.c;
       ctx.translate(q.x, q.y);
-      if (q.feather) { ctx.rotate(q.spin * q.t); ctx.beginPath(); ctx.ellipse(0, 0, q.r * 1.8, q.r * 0.7, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.stroke(); }
+      if (q.smoke) { const rr = q.r * (1 + k * 1.6); ctx.globalAlpha = (1 - k) * 0.8; ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1; ctx.stroke(); }
+      else if (q.feather) { ctx.rotate(q.spin * q.t); ctx.beginPath(); ctx.ellipse(0, 0, q.r * 1.8, q.r * 0.7, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 1; ctx.stroke(); }
       else { ctx.beginPath(); ctx.arc(0, 0, q.r * (1 - k * 0.4), 0, TAU); ctx.fill(); }
       ctx.restore();
     }
