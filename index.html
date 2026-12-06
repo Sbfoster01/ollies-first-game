@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chickens vs Witches">
+<meta name="theme-color" content="#3a7d2c">
+<title>Chickens vs Witches</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section id="title" class="screen menu active">
+    <div class="float-bg" aria-hidden="true"></div>
+    <div class="menu-inner">
+      <div class="logo">
+        <div class="logo-emoji">🐔<span class="vs">vs</span>🧙‍♀️</div>
+        <h1>Chickens<br><small>vs</small> Witches</h1>
+        <p class="tagline">The witches want the magic potatoes. The chickens say NO WAY!</p>
+      </div>
+      <div class="menu-buttons">
+        <button class="big-btn green" data-go="levels">🐔 Adventure</button>
+        <button class="big-btn purple" data-go="witchlevels">🧙‍♀️ Be the Witch</button>
+        <button class="big-btn orange" data-go="minis">🎲 Mini Games</button>
+        <div class="row-btns">
+          <button class="mid-btn" data-go="book">📖 Creature Book</button>
+          <button class="mid-btn" data-go="settings">⚙️ Settings</button>
+        </div>
+      </div>
+      <p class="credit">Made for Ollie &amp; Olivia</p>
+    </div>
+  </section>
+
+  <!-- ================= LEVEL SELECT ================= -->
+  <section id="levels" class="screen menu">
+    <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>🐔 Adventure</h2></header>
+    <p class="sub">Protect the coop! Win a level to get a new chicken friend.</p>
+    <div id="levelGrid" class="level-grid"></div>
+  </section>
+
+  <section id="witchlevels" class="screen menu witchy">
+    <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>🧙‍♀️ Be the Witch</h2></header>
+    <p class="sub">Switch sides! Send witches, spiders and zombies to sneak into the coop before the sun comes up.</p>
+    <div id="witchGrid" class="level-grid"></div>
+  </section>
+
+  <section id="minis" class="screen menu">
+    <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>🎲 Mini Games</h2></header>
+    <div id="miniList" class="mini-list"></div>
+  </section>
+
+  <section id="book" class="screen menu">
+    <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>📖 Creature Book</h2></header>
+    <div class="tabs"><button class="tab active" data-tab="flock">🐔 The Flock</button><button class="tab" data-tab="gang">🧙‍♀️ Witch Gang</button></div>
+    <div id="bookList" class="book-list"></div>
+  </section>
+
+  <section id="settings" class="screen menu">
+    <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>⚙️ Settings</h2></header>
+    <div class="settings-list">
+      <button class="mid-btn wide" id="setSound">🔊 Sound: On</button>
+      <button class="mid-btn wide" id="setUnlock">🔓 Unlock everything</button>
+      <button class="mid-btn wide danger" id="setReset">🗑️ Start over (erase progress)</button>
+      <p class="sub small">Tip: turn your phone sideways for the classic left-to-right view, or keep it tall and the witches come from the top.</p>
+    </div>
+  </section>
+
+  <!-- ================= THE BATTLE ================= -->
+  <section id="play" class="screen">
+    <div class="hud">
+      <div class="pill" id="curPill"><span id="curIcon">🥔</span><span id="curVal">50</span></div>
+      <div class="hud-mid">
+        <div id="hudTitle">Level 1</div>
+        <div class="prog"><div id="progFill"></div><span id="progHead">🧙‍♀️</span></div>
+      </div>
+      <button class="hud-btn" id="btnSpeed" aria-label="Speed">▶️</button>
+      <button class="hud-btn" id="btnPause" aria-label="Pause">⏸️</button>
+    </div>
+    <div class="play-body">
+      <div id="boardWrap"><canvas id="board"></canvas><div id="hint"></div></div>
+      <div id="cards" class="cards"></div>
+    </div>
+  </section>
+
+  <!-- ================= WHACK-A-WITCH ================= -->
+  <section id="whack" class="screen">
+    <div class="hud">
+      <button class="hud-btn" id="whackBack">⬅</button>
+      <div class="hud-mid"><div>Whack-a-Witch</div><div id="whackTime" class="small">30</div></div>
+      <div class="pill"><span>⭐</span><span id="whackScore">0</span></div>
+    </div>
+    <div id="whackGrid" class="whack-grid"></div>
+    <p class="sub center">Bonk the baddies! Don't bonk the chickens!</p>
+  </section>
+
+  <!-- ================= MONKEY RUN ================= -->
+  <section id="runner" class="screen">
+    <div class="hud">
+      <button class="hud-btn" id="runBack">⬅</button>
+      <div class="hud-mid"><div id="runHearts">❤️❤️❤️</div></div>
+      <div class="pill"><span>🥔</span><span id="runScore">0</span></div>
+    </div>
+    <div id="runWrap"><canvas id="runCanvas"></canvas></div>
+    <div class="run-controls">
+      <button class="run-btn" id="runJump">⬆️ Jump</button>
+      <button class="run-btn" id="runSlide">⬇️ Slide</button>
+    </div>
+  </section>
+
+  <!-- ================= POPUPS ================= -->
+  <div id="overlay" class="overlay hidden"><div class="modal" id="modal"></div></div>
+  <div id="banner" class="banner hidden"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
