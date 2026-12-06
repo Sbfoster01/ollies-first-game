@@ -17,9 +17,9 @@ window.GAME_DATA = (function () {
       desc: 'Scratches in the dirt and digs up potatoes. Potatoes buy more chickens!'
     },
     rooster: {
-      name: 'Corn Rooster', emoji: '🐓', cost: 100, hp: 300, cooldown: 5,
-      kind: 'shooter', rate: 1.4, damage: 20, shot: 'corn',
-      desc: 'Pops corn kernels at anything coming down its lane. COCK-A-DOODLE-PEW!'
+      name: 'Egg Blaster', emoji: '🐓', cost: 100, hp: 300, cooldown: 5,
+      kind: 'shooter', rate: 1.4, damage: 20, shot: 'egg',
+      desc: 'A rooster with his very own egg cannon. He blasts eggs down his lane. BOOM! SPLAT!'
     },
     popchick: {
       name: 'Pop Chick', emoji: '🐣', armEmoji: '🥚', cost: 25, hp: 300, cooldown: 20,
@@ -125,7 +125,7 @@ window.GAME_DATA = (function () {
   // unlock: the new chicken you win
   const LEVELS = [
     { name: 'Sunny Coop', lanes: [1, 2, 3], pool: { witch: 1 }, waves: 4, base: 2, grow: 1, startPotatoes: 150, firstWave: 22, unlock: 'popchick',
-      tip: 'Witches are coming for the magic potatoes! Put down Tater Hens 🐔 to dig up potatoes, then Corn Roosters 🐓 to stop the witches. Tap potatoes 🥔 to grab them!' },
+      tip: 'Witches are coming for the magic potatoes! Put down Tater Hens 🐔 to dig up potatoes, then Egg Blasters 🐓 to blast eggs at the witches. Tap potatoes 🥔 to grab them!' },
     { name: 'Creepy Crawlies', lanes: [1, 2, 3], pool: { witch: 3, spider: 2 }, waves: 5, base: 2, grow: 1.2, startPotatoes: 100, unlock: 'turkey',
       tip: 'Spiders are fast! Try a Pop Chick 🐣 in their way. Wait for it to hatch!' },
     { name: 'Broomstick Breeze', lanes: [0, 1, 2, 3, 4], pool: { witch: 3, spider: 2, broomwitch: 2 }, waves: 5, base: 3, grow: 1.3, startPotatoes: 100, unlock: 'spud',

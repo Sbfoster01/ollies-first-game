@@ -19,9 +19,12 @@ come down from the top.
   - 🕸️ **Spider Storm**: SO many spiders.
   - ♾️ **Endless Coop**: how many waves can you last?
 - **Creature Book**: every chicken and every baddie.
+- **Music**: an Old MacDonald style tune on the farm, spooky Halloween music when you play the witches,
+  and a chase tune for Monkey Run. It's all made by the browser (no sound files). Tap 🎵 to turn it off.
+- **Art**: every character is drawn in code in `js/art.js`, so the game needs no image files.
 
 ### The flock 🐔
-Tater Hen 🐔 (digs up potatoes 🥔, which buy more chickens) · Corn Rooster 🐓 · Pop Chick 🐣 ·
+Tater Hen 🐔 (digs up potatoes 🥔, which buy more chickens) · Egg Blaster 🐓 (an egg cannon!) · Pop Chick 🐣 ·
 Gobble Wall 🦃 · Spud Chucker 🐥 · Splash Duck 🦆 · Chomp-a-saurus 🦖 · Kick Flamingo 🦩 ·
 Double Parrot 🦜 · Stomp-a-saurus 🦕 · Triple Owl 🦉 · Rainbow Peacock 🦚
 
@@ -33,6 +36,7 @@ Shuffle Zombie 🧟 · Zombie Hockey Player 🏒 · Mega Zombie · The Grand Wit
 
 Open `js/data.js`. Every chicken, baddie and level is listed there with a comment explaining it.
 Copy one entry, give it a new name, emoji and numbers, and it appears in the game and the Creature Book.
+It shows its emoji until someone draws it a picture in `js/art.js` with the same key.
 
 ## Play it
 

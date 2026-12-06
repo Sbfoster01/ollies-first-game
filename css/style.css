@@ -173,3 +173,129 @@ h1 small { font-size: 26px; color: #ffd0f0; text-shadow: 0 3px 0 #6d2a8a, 0 5px 
 .run-controls { display: flex; gap: 10px; padding: 8px; background: #4d2b12; flex: none; }
 .run-btn { flex: 1; height: 64px; border: none; border-radius: 18px; font-size: 22px; font-weight: 900; background: linear-gradient(#fffbe6, #f3dfaa); color: #4a3520; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 .run-btn:active { transform: translateY(3px); }
+
+/* =========================================================
+   ART, MUSIC AND THEMES
+   ========================================================= */
+img.art, .bigart, .lvl-ic, .mini-ic { display: inline-block; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.flipx { transform: scaleX(-1); }
+.card .e img.art { width: 46px; height: 46px; display: block; }
+.book-item .pic img.art { width: 62px; height: 62px; }
+.level-card .lvl-ic { width: 58px; height: 58px; }
+.level-card .tod { position: absolute; top: 6px; left: 8px; font-style: normal; font-size: 18px; }
+.mini-ic { width: 26px; height: 26px; vertical-align: middle; }
+.mini-card .big img { width: 64px; height: 64px; object-fit: contain; }
+.modal .big.art-row { display: flex; justify-content: center; align-items: flex-end; gap: 4px; }
+.modal .bigart { height: 92px; width: auto; max-width: 31%; filter: drop-shadow(0 4px 0 rgba(0,0,0,.15)); }
+.logo-emoji img { height: 92px; width: auto; vertical-align: middle; filter: drop-shadow(0 5px 0 rgba(0,0,0,.18)); }
+.float-bg span img { width: 44px; height: 44px; object-fit: contain; }
+.hole .who img { width: 78%; height: auto; display: block; margin: 0 auto; }
+.hole.bonked .who img { filter: brightness(1.6) saturate(.6); }
+
+/* music button */
+.music-btn.off { opacity: .55; }
+.music-btn.corner { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 10px); z-index: 5;
+  width: 48px; height: 48px; border-radius: 16px; border: none; font-size: 24px; background: rgba(255,255,255,.9); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+
+/* the farm: a sunny Old MacDonald look */
+#title.menu, #levels.menu, #minis.menu, #book.menu, #settings.menu {
+  background:
+    radial-gradient(circle at 85% 12%, #fff6a8 0 42px, rgba(255,240,150,.5) 43px 70px, transparent 71px),
+    radial-gradient(ellipse 90% 30% at 20% 62%, #7fd05a 0 60%, transparent 61%),
+    radial-gradient(ellipse 80% 28% at 85% 66%, #6cc24a 0 60%, transparent 61%),
+    linear-gradient(180deg, #7fcfff 0%, #c8ecff 52%, #8ed866 53%, #4f9f36 100%);
+}
+.menu .level-card, .mini-card, .book-item { background: linear-gradient(#fffdf2, #fbefcc); border: 3px solid #e9cf9f; }
+.level-card.night { background: linear-gradient(#3a4382, #232a57); border-color: #5a65b5; }
+.hud { background: repeating-linear-gradient(90deg, #8a5226 0 46px, #7a4720 46px 48px), #7a4720; border-bottom: 4px solid #c0392b; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.cards { background: repeating-linear-gradient(90deg, #8a5226 0 40px, #74431d 40px 42px); }
+#play.nighty .hud, #play.nighty .cards { background: linear-gradient(#2d3566, #1e2448); border-color: #6b78c9; }
+
+/* the witches: spooky purple Halloween */
+.menu.witchy {
+  background:
+    radial-gradient(circle at 82% 14%, #fff6d8 0 34px, rgba(255,250,220,.25) 35px 60px, transparent 61px),
+    linear-gradient(180deg, #1a0f33 0%, #4a2470 48%, #2a1a3a 49%, #120c1c 100%) !important;
+}
+.menu.witchy .level-card { background: linear-gradient(#4a2a75, #2d1748); border: 3px solid #8a5ad6; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.45), 0 0 14px rgba(160,90,255,.35); }
+.menu.witchy .menu-head h2 { color: #ffb21e; text-shadow: 0 3px 0 #3a1460, 0 0 12px rgba(255,150,30,.5); }
+#play.witchy { background: #120c1c; }
+#play.witchy .hud { background: linear-gradient(#4a2470, #2a1446); border-bottom-color: #ff8a1f; }
+#play.witchy .cards { background: linear-gradient(#3a1d5c, #22113a); }
+#play.witchy .pill, #play.witchy .hud-btn { background: #f0e1ff; color: #3a1460; }
+#play.witchy .card { background: linear-gradient(#f3e8ff, #cdb0f0); }
+#play.witchy .card.sel { background: linear-gradient(#fff2d0, #ffb84a); outline-color: #ff8a1f; }
+
+/* =========================================================
+   SIDEWAYS PHONES (short and wide)
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 540px) {
+  .menu-head { padding: 6px 12px 2px; }
+  .menu-head h2 { font-size: 22px; }
+  .back { width: 42px; height: 42px; font-size: 22px; border-radius: 13px; }
+  .sub { margin: 2px 14px 6px; font-size: 14px; }
+
+  #title .menu-inner { flex-direction: row; justify-content: center; align-items: center; gap: 28px; padding: 10px 70px 10px 24px; }
+  #title .logo { flex: 0 1 auto; }
+  .logo-emoji img { height: 64px; }
+  h1 { font-size: 34px; }
+  h1 small { font-size: 20px; }
+  .tagline { font-size: 13px; max-width: 250px; }
+  .credit { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; margin: 0; font-size: 11px; }
+  .menu-buttons { width: min(320px, 46vw); gap: 8px; }
+  .big-btn { font-size: 20px; padding: 10px 12px; border-radius: 18px; }
+  .mid-btn { font-size: 15px; padding: 9px 8px; border-radius: 16px; }
+  .music-btn.corner { width: 42px; height: 42px; font-size: 20px; }
+
+  .level-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 9px; padding: 4px 12px 14px; }
+  .level-card { min-height: 92px; padding: 7px 6px; gap: 2px; }
+  .level-card .lvl-ic { width: 46px; height: 46px; }
+  .level-card .nm { font-size: 14px; }
+  .level-card .num { font-size: 13px; }
+  .mini-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 4px 12px 14px; }
+  .mini-card { padding: 9px; gap: 10px; }
+  .mini-card .big { width: 52px; }
+  .mini-card .big img { width: 52px; height: 52px; }
+  .mini-card b { font-size: 17px; }
+  .mini-card span.d { font-size: 12.5px; }
+  .tabs { padding: 2px 12px 6px; }
+  .tab { padding: 8px; font-size: 15px; }
+  .book-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 2px 12px 14px; }
+  .book-item { padding: 9px; }
+  .book-item .pic img.art { width: 52px; height: 52px; }
+  .book-item h3 { font-size: 17px; }
+  .book-item p { font-size: 13px; }
+  .settings-list { display: grid; grid-template-columns: 1fr 1fr; max-width: 640px; gap: 9px; padding: 8px 14px; }
+  .settings-list .sub { grid-column: 1 / -1; }
+  .mid-btn.wide { font-size: 16px; }
+
+  .overlay { padding: 8px; }
+  .modal { width: min(600px, 92vw); max-height: 96%; padding: 10px 16px 12px; border-radius: 22px; }
+  .modal h2 { font-size: 22px; margin: 2px 0 4px; }
+  .modal p { font-size: 14.5px; margin: 4px 0; }
+  .modal .bigart { height: 58px; }
+  .modal .big { font-size: 44px; }
+  .modal .btns { flex-direction: row; gap: 8px; margin-top: 8px; }
+  .modal .btns .big-btn { flex: 1; font-size: 18px; padding: 10px; }
+
+  .hud { min-height: 44px; padding: 2px 8px; gap: 6px; }
+  .hud-btn { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+  .pill { font-size: 19px; min-width: 80px; padding: 2px 10px 2px 6px; }
+  .cards { width: 80px; padding: 4px; gap: 5px; }
+  .card { width: 70px; height: 62px; flex: none; }
+  .card .e img.art { width: 38px; height: 38px; }
+  .card .c { font-size: 13px; }
+  .run-controls { padding: 5px 8px; }
+  .run-btn { height: 48px; font-size: 19px; }
+  .whack-grid { gap: 8px; padding: 8px; width: min(100%, calc((100dvh - 100px) * 1.15)); }
+  .hole { min-height: 0; }
+  #whack .sub { display: none; }
+  .banner { font-size: 18px; padding: 10px 16px; }
+  .banner.big { font-size: 21px; }
+}
+@media (max-width: 430px) and (orientation: portrait) {
+  .hud { gap: 5px; padding: 6px; }
+  .hud-btn { width: 40px; height: 40px; font-size: 19px; }
+  .pill { min-width: 0; font-size: 19px; padding: 4px 10px 4px 6px; }
+  .hud-mid { font-size: 13px; }
+}

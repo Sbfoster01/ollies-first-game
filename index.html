@@ -16,6 +16,7 @@
   <!-- ================= TITLE ================= -->
   <section id="title" class="screen menu active">
     <div class="float-bg" aria-hidden="true"></div>
+    <button class="music-btn corner" aria-label="Music on or off">🎵</button>
     <div class="menu-inner">
       <div class="logo">
         <div class="logo-emoji">🐔<span class="vs">vs</span>🧙‍♀️</div>
@@ -62,7 +63,8 @@
   <section id="settings" class="screen menu">
     <header class="menu-head"><button class="back" data-go="title">⬅</button><h2>⚙️ Settings</h2></header>
     <div class="settings-list">
-      <button class="mid-btn wide" id="setSound">🔊 Sound: On</button>
+      <button class="mid-btn wide" id="setSound">🔊 Sound effects: On</button>
+      <button class="mid-btn wide" id="setMusic">🎵 Music: On</button>
       <button class="mid-btn wide" id="setUnlock">🔓 Unlock everything</button>
       <button class="mid-btn wide danger" id="setReset">🗑️ Start over (erase progress)</button>
       <p class="sub small">Tip: turn your phone sideways for the classic left-to-right view, or keep it tall and the witches come from the top.</p>
@@ -77,6 +79,7 @@
         <div id="hudTitle">Level 1</div>
         <div class="prog"><div id="progFill"></div><span id="progHead">🧙‍♀️</span></div>
       </div>
+      <button class="hud-btn music-btn" aria-label="Music on or off">🎵</button>
       <button class="hud-btn" id="btnSpeed" aria-label="Speed">▶️</button>
       <button class="hud-btn" id="btnPause" aria-label="Pause">⏸️</button>
     </div>
@@ -92,6 +95,7 @@
       <button class="hud-btn" id="whackBack">⬅</button>
       <div class="hud-mid"><div>Whack-a-Witch</div><div id="whackTime" class="small">30</div></div>
       <div class="pill"><span>⭐</span><span id="whackScore">0</span></div>
+      <button class="hud-btn music-btn" aria-label="Music on or off">🎵</button>
     </div>
     <div id="whackGrid" class="whack-grid"></div>
     <p class="sub center">Bonk the baddies! Don't bonk the chickens!</p>
@@ -103,6 +107,7 @@
       <button class="hud-btn" id="runBack">⬅</button>
       <div class="hud-mid"><div id="runHearts">❤️❤️❤️</div></div>
       <div class="pill"><span>🥔</span><span id="runScore">0</span></div>
+      <button class="hud-btn music-btn" aria-label="Music on or off">🎵</button>
     </div>
     <div id="runWrap"><canvas id="runCanvas"></canvas></div>
     <div class="run-controls">
@@ -117,6 +122,8 @@
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/music.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
